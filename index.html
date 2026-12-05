@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHP 1.08 WASM Renderer</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.55rem 1rem;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #f8fafc;
+      margin-right: 0.5rem;
+    }
+    .toolbar select,
+    .toolbar button {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .toolbar button.primary {
+      background: #4f46e5;
+      border-color: #6366f1;
+    }
+    .toolbar button:hover {
+      filter: brightness(1.1);
+    }
+    .status {
+      margin-left: auto;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+    .editor-pane {
+      width: 45%;
+      display: none;
+      flex-direction: column;
+      border-right: 1px solid #334155;
+      background: #0f172a;
+    }
+    .editor-pane.open {
+      display: flex;
+    }
+    .editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.8rem;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      color: #cbd5e1;
+    }
+    .editor-pane textarea {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      resize: none;
+      padding: 0.75rem;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      outline: none;
+    }
+    iframe#preview {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <span class="brand">PHP 1.08 WASM</span>
+      <select id="template-select" aria-label="Template">
+        <option value="index.html">index.html</option>
+        <option value="about.html">about.html</option>
+        <option value="greet.html">greet.html</option>
+        <option value="version">phpl.cgi?version</option>
+      </select>
+      <button id="rerender-btn" class="primary" type="button">Render</button>
+      <button id="toggle-editor-btn" type="button">Edit Template</button>
+      <span id="status" class="status">Loading phpl.wasm...</span>
+    </header>
+    <main class="workspace">
+      <section id="editor-pane" class="editor-pane">
+        <div class="editor-header">
+          <span id="editor-filename">index.html</span>
+          <button id="apply-template-btn" type="button">Save &amp; Render</button>
+        </div>
+        <textarea id="template-editor" spellcheck="false"></textarea>
+      </section>
+      <iframe id="preview" title="Rendered PHP Output"></iframe>
+    </main>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

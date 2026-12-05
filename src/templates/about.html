@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>About PHP <!--$version--></title>
+  <style>
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      max-width: 760px;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+      line-height: 1.6;
+      color: #1f2937;
+      background: #fafaf9;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+    a { color: #4f46e5; }
+  </style>
+</head>
+<body>
+  <h1>About PHP Tools <!--$version--></h1>
+  <div class="card">
+    <p>
+      <strong>PHP Tools (Personal Home Page Tools) 1.0.8</strong> was written in C by
+      Rasmus Lerdorf in June 1995.
+    </p>
+    <p>
+      Instead of <code>&lt;?php ... ?&gt;</code>, PHP 1.0 used HTML comment-style tags
+      like <code>&lt;!--$version--&gt;</code>, <code>&lt;!--$total--&gt;</code>, and
+      <code>&lt;!--$lasttime--&gt;</code>, and tracked page hits in <code>logs/</code>.
+    </p>
+    <p>
+      Here, the original 1995 C source in <code>vendor/php-1.08/</code> is compiled to
+      <code>wasm32-wasi</code> with Zig and executed directly in your browser.
+    </p>
+  </div>
+  <p><a href="phpl.cgi?index.html">&larr; Back to Home</a></p>
+</body>
+</html>

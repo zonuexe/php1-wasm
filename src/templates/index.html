@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>PHP <!--$version--> on WebAssembly</title>
+  <style>
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      max-width: 760px;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+      line-height: 1.6;
+      color: #1f2937;
+      background: #fafaf9;
+    }
+    h1, h2 { color: #1e293b; }
+    .badge {
+      display: inline-block;
+      background: #4f46e5;
+      color: #fff;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.4rem 0.5rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    th { color: #475569; width: 38%; }
+    code {
+      background: #f1f5f9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    label { display: block; margin: 0.6rem 0 0.25rem; font-weight: 600; }
+    input[type="text"], textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.5rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font: inherit;
+    }
+    button {
+      margin-top: 0.8rem;
+      background: #4f46e5;
+      color: #fff;
+      border: 0;
+      padding: 0.55rem 1.1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+    }
+    button:hover { background: #4338ca; }
+    nav a { margin-right: 1rem; color: #4f46e5; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="badge">PHP Tools <!--$version--> (1995) / WASM</span>
+    <h1>Personal Home Page Tools</h1>
+    <nav>
+      <a href="phpl.cgi?index.html">Home</a>
+      <a href="phpl.cgi?about.html">About PHP 1.08</a>
+      <a href="phpl.cgi?version">Version Info</a>
+    </nav>
+  </header>
+
+  <section class="card">
+    <h2>Live Template Variables (<code>phpl.wasm</code>)</h2>
+    <table>
+      <tr><th>Version (<code>&lt;!--$version--&gt;</code>)</th><td><!--$version--></td></tr>
+      <tr><th>Template (<code>&lt;!--$filename--&gt;</code>)</th><td><!--$filename--></td></tr>
+      <tr><th>Total Visits (<code>&lt;!--$total--&gt;</code>)</th><td><!--$total--></td></tr>
+      <tr><th>Today's Visits (<code>&lt;!--$today--&gt;</code>)</th><td><!--$today--></td></tr>
+      <tr><th>Last Access (<code>&lt;!--$lasttime--&gt;</code>)</th><td><!--$lasttime--></td></tr>
+      <tr><th>Last User (<code>&lt;!--$lastuser--&gt;</code>)</th><td><!--$lastuser--></td></tr>
+      <tr><th>Last Modified (<code>&lt;!--$modtime--&gt;</code>)</th><td><!--$modtime--></td></tr>
+      <tr><th>Browser (<code>&lt;!--$short_browser--&gt;</code>)</th><td><!--$short_browser--></td></tr>
+      <tr><th>User-Agent (<code>&lt;!--$browser--&gt;</code>)</th><td><!--$browser--></td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>POST Form Substitution Demo</h2>
+    <p>Submit this form to test 1995 PHP CGI <code>POST</code> handling in <code>phpl.wasm</code>:</p>
+    <form action="phpl.cgi?greet.html" method="POST">
+      <label for="name">Name (<code>$name</code>)</label>
+      <input id="name" type="text" name="name" value="Rasmus" required>
+
+      <label for="email">Email (<code>$email</code>)</label>
+      <input id="email" type="text" name="email" value="rasmus@example.org">
+
+      <label for="message">Message (<code>$message</code>)</label>
+      <textarea id="message" name="message" rows="3">Hello from 1995 PHP running in WebAssembly!</textarea>
+
+      <button type="submit">Render greet.html via POST</button>
+    </form>
+  </section>
+</body>
+</html>

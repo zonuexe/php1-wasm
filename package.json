@@ -1,0 +1,20 @@
+{
+  "name": "php1-wasm",
+  "version": "1.0.0",
+  "license": "GPL-2.0-or-later",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:wasm": "zig cc -target wasm32-wasi -Oz -s -DNOSYSTEM -DROOTDIR='\"/public_html\"' -include wasm/wasi_compat.h -Ivendor/php-1.08 -o public/phpl.wasm vendor/php-1.08/phpl.c vendor/php-1.08/wm.c vendor/php-1.08/common.c vendor/php-1.08/post.c vendor/php-1.08/subvar.c vendor/php-1.08/error.c",
+    "dev": "pnpm build:wasm && vite",
+    "build": "pnpm build:wasm && tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@bjorn3/browser_wasi_shim": "^0.4.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}
