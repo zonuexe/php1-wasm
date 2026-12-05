@@ -1,12 +1,19 @@
 import { PhpWasmRuntime } from "./php-runtime";
 import indexTemplate from "./templates/index.html?raw";
-import homepageTemplate from "./templates/homepage.html?raw";
+import homepageRaw from "../homepage.html?raw";
 import aboutTemplate from "./templates/about.html?raw";
 import greetTemplate from "./templates/greet.html?raw";
 
+function extractPhpTemplate(html: string): string {
+  const match = html.match(
+    /<template\s+id=["']php-template["'][^>]*>([\s\S]*?)<\/template>/i
+  );
+  return match ? match[1].trim() : html;
+}
+
 const runtime = new PhpWasmRuntime({
   "index.html": indexTemplate,
-  "homepage.html": homepageTemplate,
+  "homepage.html": extractPhpTemplate(homepageRaw),
   "about.html": aboutTemplate,
   "greet.html": greetTemplate,
 });

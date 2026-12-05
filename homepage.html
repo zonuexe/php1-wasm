@@ -7,7 +7,37 @@
   <link rel="preload" href="./phpl.wasm" as="fetch" crossorigin="anonymous" />
   <script type="module" src="/src/homepage.ts"></script>
 </head>
-<body>
+<body bgcolor="#ffffff" text="#000000">
+  <template id="php-template">
+    <center>
+      <h1>Welcome to My Home Page!</h1>
+      <p><i>Powered by Personal Home Page Tools <!--$version--></i></p>
+    </center>
+    <hr>
+
+    <h2>About Me</h2>
+    <p>
+      Hello! This is a simple personal home page from 1995.
+      You are browsing with <b><!--$short_browser--></b>.
+    </p>
+
+    <h2>Bookmarks</h2>
+    <ul>
+      <li><a href="phpl.cgi?index.html">PHP 1.08 Demo Home</a></li>
+      <li><a href="phpl.cgi?about.html">About PHP Tools</a></li>
+      <li><a href="phpl.cgi?version">PHP Version Information</a></li>
+    </ul>
+
+    <hr>
+    <p>
+      <small>
+        File: <!--$filename--> |
+        Last updated: <!--$modtime--> |
+        Visits: <!--$total--> (<!--$today--> today) |
+        Last visitor: <!--$lastuser--> at <!--$lasttime-->
+      </small>
+    </p>
+  </template>
   <noscript>JavaScript and WebAssembly are required to render this PHP 1.08 page.</noscript>
 </body>
 </html>

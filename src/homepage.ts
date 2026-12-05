@@ -1,10 +1,29 @@
 import { PhpWasmRuntime } from "./php-runtime";
-import homepageTemplate from "./templates/homepage.html?raw";
+
+const templateEl = document.getElementById(
+  "php-template"
+) as HTMLTemplateElement | null;
+const templateHtml = templateEl?.innerHTML ?? "";
 
 const runtime = new PhpWasmRuntime({
-  "homepage.html": homepageTemplate,
+  "homepage.html": templateHtml,
 });
 runtime.preload();
+
+document.addEventListener("click", (event) => {
+  const target = event.target as HTMLElement | null;
+  const anchor = target?.closest("a");
+  if (!anchor) return;
+
+  const href = anchor.getAttribute("href");
+  if (!href) return;
+
+  const match = href.match(/^phpl\.cgi\?(.+)$/);
+  if (match) {
+    event.preventDefault();
+    window.location.href = `./?template=${encodeURIComponent(match[1])}`;
+  }
+});
 
 async function main(): Promise<void> {
   const result = await runtime.render({
@@ -13,24 +32,7 @@ async function main(): Promise<void> {
     referer: document.referrer || "none",
   });
 
-  document.open();
-  document.write(result.html);
-  document.close();
-
-  document.addEventListener("click", (event) => {
-    const target = event.target as HTMLElement | null;
-    const anchor = target?.closest("a");
-    if (!anchor) return;
-
-    const href = anchor.getAttribute("href");
-    if (!href) return;
-
-    const match = href.match(/^phpl\.cgi\?(.+)$/);
-    if (match) {
-      event.preventDefault();
-      window.location.href = `./?template=${encodeURIComponent(match[1])}`;
-    }
-  });
+  document.body.innerHTML = result.html;
 }
 
 void main();
