@@ -132,4 +132,7 @@ applyTemplateBtn.addEventListener("click", () => {
   }
 });
 
-void renderPage("index.html", "GET");
+const initialTarget =
+  new URLSearchParams(window.location.search).get("template") ?? "index.html";
+
+void renderPage(initialTarget, "GET");
