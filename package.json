@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:wasm": "zig cc -target wasm32-wasi -Oz -s -DNOSYSTEM -DROOTDIR='\"/public_html\"' -include wasm/wasi_compat.h -Ivendor/php-1.08 -o public/phpl.wasm vendor/php-1.08/phpl.c vendor/php-1.08/wm.c vendor/php-1.08/common.c vendor/php-1.08/post.c vendor/php-1.08/subvar.c vendor/php-1.08/error.c",
+    "build:wasm": "mkdir -p public && zig cc -target wasm32-wasi -Oz -s -DNOSYSTEM -DROOTDIR='\"/public_html\"' -include wasm/wasi_compat.h -Ivendor/php-1.08 -o public/phpl.wasm vendor/php-1.08/phpl.c vendor/php-1.08/wm.c vendor/php-1.08/common.c vendor/php-1.08/post.c vendor/php-1.08/subvar.c vendor/php-1.08/error.c",
     "dev": "pnpm build:wasm && vite",
     "build": "pnpm build:wasm && tsc && vite build",
     "preview": "vite preview"
