@@ -1,10 +1,12 @@
 import { PhpWasmRuntime } from "./php-runtime";
 import indexTemplate from "./templates/index.html?raw";
+import homepageTemplate from "./templates/homepage.html?raw";
 import aboutTemplate from "./templates/about.html?raw";
 import greetTemplate from "./templates/greet.html?raw";
 
 const runtime = new PhpWasmRuntime({
   "index.html": indexTemplate,
+  "homepage.html": homepageTemplate,
   "about.html": aboutTemplate,
   "greet.html": greetTemplate,
 });
