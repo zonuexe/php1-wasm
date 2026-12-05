@@ -44,7 +44,9 @@ export class PhpWasmRuntime {
 
   private async getModule(): Promise<WebAssembly.Module> {
     if (!this.modulePromise) {
-      this.modulePromise = WebAssembly.compileStreaming(fetch("/phpl.wasm"));
+      this.modulePromise = WebAssembly.compileStreaming(
+        fetch(`${import.meta.env.BASE_URL}phpl.wasm`)
+      );
     }
     return this.modulePromise;
   }
