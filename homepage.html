@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Loading...</title>
+  <title>My Personal Home Page</title>
+  <link rel="preload" href="./phpl.wasm" as="fetch" crossorigin="anonymous" />
+  <script type="module" src="/src/homepage.ts"></script>
 </head>
 <body>
-  <p>Rendering homepage.html with phpl.wasm...</p>
-  <script type="module" src="/src/homepage.ts"></script>
+  <noscript>JavaScript and WebAssembly are required to render this PHP 1.08 page.</noscript>
 </body>
 </html>

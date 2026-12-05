@@ -42,13 +42,19 @@ export class PhpWasmRuntime {
     this.preopen = new PreopenDirectory("/public_html", this.publicHtml);
   }
 
-  private async getModule(): Promise<WebAssembly.Module> {
+  private getModule(): Promise<WebAssembly.Module> {
     if (!this.modulePromise) {
       this.modulePromise = WebAssembly.compileStreaming(
-        fetch(`${import.meta.env.BASE_URL}phpl.wasm`)
+        fetch(`${import.meta.env.BASE_URL}phpl.wasm`, {
+          credentials: "same-origin",
+        })
       );
     }
     return this.modulePromise;
+  }
+
+  preload(): void {
+    void this.getModule();
   }
 
   setTemplate(name: string, content: string): void {
