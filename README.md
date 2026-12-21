@@ -112,6 +112,17 @@ nix develop --command wasmtime run --env REQUEST_METHOD=GET public/phpl.wasm ver
 - `homepage.html` / `src/homepage.ts` — Standalone personal home page with inline `<template id="php-template">`
 - `vite.config.ts` — Multi-page Vite build and `templateMtimePlugin()` (Git/filesystem mtime injection)
 
-## License
+## Copyright
 
 GNU General Public License v2.0 or later ([LICENSE](./LICENSE)).
+
+```
+PHP Tools - Personal Home Page Tools
+====================================
+ Copyright (C) 1995 Rasmus Lerdorf
+====================================
+
+This software is distributed under the GPL (GNU Public License).  Please
+see the accompanying "License" file for a complete description of the
+terms of this license if you are not familiar with them.
+```
