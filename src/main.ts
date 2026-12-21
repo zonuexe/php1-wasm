@@ -1,3 +1,4 @@
+import { LocalStorageCounterStorage } from "./counter-storage";
 import { PhpWasmRuntime } from "./php-runtime";
 import indexTemplate from "./templates/index.html?raw";
 import homepageRaw from "../homepage.html?raw";
@@ -11,12 +12,17 @@ function extractPhpTemplate(html: string): string {
   return match ? match[1].trim() : html;
 }
 
-const runtime = new PhpWasmRuntime({
-  "index.html": indexTemplate,
-  "homepage.html": extractPhpTemplate(homepageRaw),
-  "about.html": aboutTemplate,
-  "greet.html": greetTemplate,
-});
+const runtime = new PhpWasmRuntime(
+  {
+    "index.html": indexTemplate,
+    "homepage.html": extractPhpTemplate(homepageRaw),
+    "about.html": aboutTemplate,
+    "greet.html": greetTemplate,
+  },
+  {
+    counterStorage: new LocalStorageCounterStorage(),
+  }
+);
 
 const previewFrame = document.getElementById("preview") as HTMLIFrameElement;
 const templateSelect = document.getElementById("template-select") as HTMLSelectElement;

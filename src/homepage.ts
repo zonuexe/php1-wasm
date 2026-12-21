@@ -1,3 +1,4 @@
+import { LocalStorageCounterStorage } from "./counter-storage";
 import { PhpWasmRuntime } from "./php-runtime";
 
 const templateEl = document.getElementById(
@@ -5,9 +6,14 @@ const templateEl = document.getElementById(
 ) as HTMLTemplateElement | null;
 const templateHtml = templateEl?.innerHTML ?? "";
 
-const runtime = new PhpWasmRuntime({
-  "homepage.html": templateHtml,
-});
+const runtime = new PhpWasmRuntime(
+  {
+    "homepage.html": templateHtml,
+  },
+  {
+    counterStorage: new LocalStorageCounterStorage(),
+  }
+);
 runtime.preload();
 
 document.addEventListener("click", (event) => {

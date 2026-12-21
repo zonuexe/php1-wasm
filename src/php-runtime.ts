@@ -7,6 +7,17 @@ import {
   ConsoleStdout,
   type Inode,
 } from "@bjorn3/browser_wasi_shim";
+import {
+  type CounterStorage,
+  MemoryCounterStorage,
+  formatCntFile,
+  getCounterKey,
+  parseCntFile,
+} from "./counter-storage";
+
+export interface PhpWasmRuntimeOptions {
+  counterStorage?: CounterStorage;
+}
 
 export interface PhpRequestOptions {
   target: string;
@@ -30,10 +41,16 @@ export class PhpWasmRuntime {
   private publicHtml: Map<string, Inode>;
   private logsDir: Directory;
   private preopen: PreopenDirectory;
+  private readonly counterStorage: CounterStorage;
+  private renderQueue: Promise<unknown> = Promise.resolve();
 
-  constructor(initialTemplates: Record<string, string>) {
+  constructor(
+    initialTemplates: Record<string, string>,
+    options: PhpWasmRuntimeOptions = {}
+  ) {
     this.logsDir = new Directory(new Map());
     this.publicHtml = new Map<string, Inode>([["logs", this.logsDir]]);
+    this.counterStorage = options.counterStorage ?? new MemoryCounterStorage();
 
     for (const [name, content] of Object.entries(initialTemplates)) {
       this.setTemplate(name, content);
@@ -82,11 +99,39 @@ export class PhpWasmRuntime {
     return names;
   }
 
-  async render(options: PhpRequestOptions): Promise<PhpRenderResult> {
+  render(options: PhpRequestOptions): Promise<PhpRenderResult> {
+    const task = this.renderQueue.then(
+      () => this.renderInternal(options),
+      () => this.renderInternal(options)
+    );
+    this.renderQueue = task.then(
+      () => undefined,
+      () => undefined
+    );
+    return task;
+  }
+
+  private async renderInternal(options: PhpRequestOptions): Promise<PhpRenderResult> {
     const module = await this.getModule();
     const method = options.method ?? "GET";
     const postBody = options.postData ?? "";
-    const postBytes = new TextEncoder().encode(postBody);
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder();
+    const postBytes = encoder.encode(postBody);
+
+    const counterKey = getCounterKey(options.target);
+    const cntFilename = counterKey !== null ? `${counterKey}.cnt` : null;
+    let beforeCnt: string | null = null;
+
+    if (counterKey !== null && cntFilename !== null) {
+      const stored = await this.counterStorage.load(counterKey);
+      if (stored) {
+        beforeCnt = formatCntFile(stored);
+        this.logsDir.contents.set(cntFilename, new File(encoder.encode(beforeCnt)));
+      } else {
+        this.logsDir.contents.delete(cntFilename);
+      }
+    }
 
     const args = ["phpl.cgi", ...options.target.split("+").filter(Boolean)];
     const env = [
@@ -122,7 +167,19 @@ export class PhpWasmRuntime {
       }
     );
 
-    const decoder = new TextDecoder();
+    if (counterKey !== null && cntFilename !== null) {
+      const updated = this.logsDir.contents.get(cntFilename);
+      if (updated instanceof File) {
+        const afterCnt = decoder.decode(updated.data);
+        if (afterCnt !== beforeCnt) {
+          const entry = parseCntFile(afterCnt);
+          if (entry) {
+            await this.counterStorage.save(counterKey, entry);
+          }
+        }
+      }
+    }
+
     const rawOutput = decoder.decode(concatUint8Arrays(stdoutChunks));
     const stderr = decoder.decode(concatUint8Arrays(stderrChunks));
 
