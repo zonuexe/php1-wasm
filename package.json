@@ -1,11 +1,43 @@
 {
-  "name": "php1-wasm",
-  "version": "1.0.0",
+  "name": "php1wasm",
+  "version": "0.1.0",
+  "description": "PHP Tools 1.08 (1995) compiled to WebAssembly (wasm32-wasi) for the browser and JS runtimes",
   "license": "GPL-2.0-or-later",
-  "private": true,
   "type": "module",
+  "sideEffects": false,
+  "main": "./dist-lib/index.js",
+  "types": "./dist-lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist-lib/index.d.ts",
+      "import": "./dist-lib/index.js"
+    },
+    "./phpl.wasm": "./dist-lib/phpl.wasm",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist-lib"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zonuexe/php1-wasm.git"
+  },
+  "homepage": "https://zonuexe.github.io/php1-wasm/",
+  "bugs": {
+    "url": "https://github.com/zonuexe/php1-wasm/issues"
+  },
+  "keywords": [
+    "php",
+    "php1",
+    "wasm",
+    "webassembly",
+    "wasi",
+    "retro"
+  ],
   "scripts": {
     "build:wasm": "mkdir -p public && zig cc -target wasm32-wasi -Oz -s -DNOSYSTEM -DROOTDIR='\"/public_html\"' -include wasm/wasi_compat.h -Ivendor/php-1.08 -o public/phpl.wasm vendor/php-1.08/phpl.c vendor/php-1.08/wm.c vendor/php-1.08/common.c vendor/php-1.08/post.c vendor/php-1.08/subvar.c vendor/php-1.08/error.c",
+    "build:lib": "tsc -p tsconfig.lib.json && cp public/phpl.wasm dist-lib/phpl.wasm",
+    "prepublishOnly": "pnpm build:wasm && pnpm build:lib",
     "dev": "pnpm build:wasm && vite",
     "build": "pnpm build:wasm && tsc && vite build",
     "preview": "vite preview"

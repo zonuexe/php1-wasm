@@ -14,7 +14,7 @@ import {
   formatCntFile,
   getCounterKey,
   parseCntFile,
-} from "./counter-storage";
+} from "./counter-storage.js";
 
 export interface TemplateInput {
   content: string;
@@ -23,6 +23,10 @@ export interface TemplateInput {
 
 export interface PhpWasmRuntimeOptions {
   counterStorage?: CounterStorage;
+  /** Pre-compiled WebAssembly.Module or Promise resolving to one. */
+  wasmModule?: WebAssembly.Module | Promise<WebAssembly.Module>;
+  /** URL to fetch phpl.wasm from. Defaults to bundled `./phpl.wasm`. */
+  wasmUrl?: string | URL;
 }
 
 const MODIFIED_TIME_META_KEYS = [
@@ -137,6 +141,7 @@ export class PhpWasmRuntime {
   private logsDir: Directory;
   private preopen: PreopenDirectory;
   private readonly counterStorage: CounterStorage;
+  private readonly wasmUrl?: string | URL;
   private renderQueue: Promise<unknown> = Promise.resolve();
 
   constructor(
@@ -146,6 +151,10 @@ export class PhpWasmRuntime {
     this.logsDir = new Directory(new Map());
     this.publicHtml = new Map<string, Inode>([["logs", this.logsDir]]);
     this.counterStorage = options.counterStorage ?? new MemoryCounterStorage();
+    this.wasmUrl = options.wasmUrl;
+    if (options.wasmModule) {
+      this.modulePromise = Promise.resolve(options.wasmModule);
+    }
 
     for (const [name, template] of Object.entries(initialTemplates)) {
       if (typeof template === "string") {
@@ -160,10 +169,22 @@ export class PhpWasmRuntime {
 
   private getModule(): Promise<WebAssembly.Module> {
     if (!this.modulePromise) {
-      this.modulePromise = WebAssembly.compileStreaming(
-        fetch(`${import.meta.env.BASE_URL}phpl.wasm`, {
-          credentials: "same-origin",
-        })
+      const url = this.wasmUrl ?? new URL("./phpl.wasm", import.meta.url);
+      this.modulePromise = fetch(url, { credentials: "same-origin" }).then(
+        async (res) => {
+          if (!res.ok) {
+            throw new Error(
+              `Failed to load phpl.wasm from ${url}: ${res.status} ${res.statusText}`
+            );
+          }
+          if (
+            typeof WebAssembly.compileStreaming === "function" &&
+            res.headers.get("content-type")?.includes("application/wasm")
+          ) {
+            return WebAssembly.compileStreaming(res);
+          }
+          return WebAssembly.compile(await res.arrayBuffer());
+        }
       );
     }
     return this.modulePromise;
@@ -241,9 +262,12 @@ export class PhpWasmRuntime {
     }
 
     const args = ["phpl.cgi", ...options.target.split("+").filter(Boolean)];
+    const userAgent =
+      options.userAgent ??
+      (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
     const env = [
       `REQUEST_METHOD=${method}`,
-      `HTTP_USER_AGENT=${options.userAgent ?? navigator.userAgent}`,
+      `HTTP_USER_AGENT=${userAgent}`,
       `REMOTE_ADDR=${options.remoteAddr ?? "127.0.0.1"}`,
       `HTTP_REFERER=${options.referer ?? "none"}`,
     ];

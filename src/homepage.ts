@@ -17,6 +17,7 @@ const runtime = new PhpWasmRuntime(
   },
   {
     counterStorage: new LocalStorageCounterStorage(),
+    wasmUrl: `${import.meta.env.BASE_URL}phpl.wasm`,
   }
 );
 runtime.preload();

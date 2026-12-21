@@ -4,6 +4,43 @@
 
 - **Live Demo:** https://zonuexe.github.io/php1-wasm/
 - **Standalone Home Page:** https://zonuexe.github.io/php1-wasm/homepage.html
+- **npm Package:** `php1wasm`
+
+## Installation & Usage
+
+```bash
+npm install php1wasm
+```
+
+```ts
+import { PhpWasmRuntime, LocalStorageCounterStorage } from "php1wasm";
+
+const runtime = new PhpWasmRuntime(
+  {
+    "index.html": "<h1>Visits: <!--$total--></h1><p>Updated: <!--$modtime--></p>",
+  },
+  {
+    counterStorage: new LocalStorageCounterStorage(),
+  }
+);
+
+const { html } = await runtime.render({ target: "index.html" });
+```
+
+`phpl.wasm` is bundled at `php1wasm/phpl.wasm` and loaded relative to `import.meta.url` by default. You can override this with `wasmUrl` (custom URL/CDN) or `wasmModule` (pre-compiled `WebAssembly.Module`), e.g. in Node.js:
+
+```ts
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { PhpWasmRuntime } from "php1wasm";
+
+const wasmPath = fileURLToPath(import.meta.resolve("php1wasm/phpl.wasm"));
+const wasmModule = await WebAssembly.compile(await readFile(wasmPath));
+const runtime = new PhpWasmRuntime(
+  { "index.html": "<p>PHP <!--$version--></p>" },
+  { wasmModule }
+);
+```
 
 ## Example Template
 
@@ -32,8 +69,7 @@ POST form fields (e.g. `name`, `email`, `message`) are substituted into `<!--$na
 PHP 1.08 stores hit counters in `/public_html/logs/<name>.cnt`. `PhpWasmRuntime` syncs those `.cnt` files through a pluggable `CounterStorage` interface (supporting both sync and async `Promise` implementations):
 
 ```ts
-import { PhpWasmRuntime } from "./php-runtime";
-import { LocalStorageCounterStorage, type CounterStorage } from "./counter-storage";
+import { PhpWasmRuntime, LocalStorageCounterStorage, type CounterStorage } from "php1wasm";
 
 // Built-in local persistence (used by index.html and homepage.html)
 const runtime = new PhpWasmRuntime(templates, {
@@ -88,8 +124,14 @@ pnpm install
 # Build phpl.wasm and start Vite dev server
 pnpm dev
 
-# Production build (dist/)
+# Production build for the demo site (dist/)
 pnpm build
+
+# Build the publishable npm package (dist-lib/)
+pnpm build:lib
+
+# Preview package contents
+npm pack --dry-run
 ```
 
 ## CLI Usage (Wasmtime)
@@ -105,6 +147,7 @@ nix develop --command wasmtime run --env REQUEST_METHOD=GET public/phpl.wasm ver
 
 - `vendor/php-1.08/` — Unmodified 1995 PHP Tools 1.08 C source
 - `wasm/wasi_compat.h` — WASI compatibility stubs (`geteuid`, `setuid`, `getpwuid`, `getpwnam`, `system`)
+- `src/index.ts` — Public npm package entry point (`php1wasm`)
 - `src/php-runtime.ts` — Browser WASI runner with in-memory `/public_html`, `logs/` sync, `<meta>` modified-time extraction, and `AlignedFilestat`
 - `src/counter-storage.ts` — `CounterStorage` interface, `.cnt` parser/formatter, `MemoryCounterStorage`, and `LocalStorageCounterStorage`
 - `src/templates/` — Sample PHP 1.08 HTML templates (`index.html`, `about.html`, `greet.html`)
