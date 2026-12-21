@@ -71,6 +71,62 @@ PHP 1.08 uses HTML comment-style tags instead of `<?php ... ?>`:
 
 POST form fields (e.g. `name`, `email`, `message`) are substituted into `<!--$name-->`, `<!--$email-->`, `<!--$message-->` by `phpl.wasm` using an in-memory `/public_html` filesystem via `@bjorn3/browser_wasi_shim`.
 
+## Template Variables
+
+Built-in variables supported by PHP Tools 1.08 (`vendor/php-1.08/phpl.c`). Variable names are case-insensitive.
+
+| Variable | Description |
+| --- | --- |
+| `<!--$total-->` | Total visit count for the template (from `logs/<name>.cnt`). |
+| `<!--$today-->` | Visit count for the current day (resets when the date changes from `lasttime`). |
+| `<!--$lasttime-->` | Timestamp of the previous visit (e.g. `12:34 on Dec 21`, or `Never` on first visit). |
+| `<!--$lastuser-->` | Previous visitor's host/IP (`REMOTE_HOST` / `REMOTE_ADDR`) or valid email address (`Nobody` on first visit). |
+| `<!--$modtime-->` | Template last-modified time from `stat().st_mtime` (formatted in UTC, e.g. `Dec 5, 2026 at 12:43`). |
+| `<!--$version-->` | PHP Tools version string (`1.0.8`). |
+| `<!--$email-->` | Visitor email address from `+email` target argument or `POST` `email` field (must contain `@` and no spaces). |
+| `<!--$plusemail-->` | Same as `$email`, prefixed with `+` when non-empty (for passing email across `phpl.cgi?page.html<!--$plusemail-->` links). |
+| `<!--$http_referer-->` | `HTTP_REFERER` value (or `POST` `http_referer` field; defaults to `none`). |
+| `<!--$browser-->` | Full `HTTP_USER_AGENT` string (defaults to `unknown`). |
+| `<!--$short_browser-->` | Shortened browser name derived from `HTTP_USER_AGENT`. |
+| `<!--$filename-->` | Requested template path argument (e.g. `index.html`). |
+| `<!--$<field>-->` | Any `application/x-www-form-urlencoded` `POST` form field (e.g. `<!--$name-->`, `<!--$message-->`). |
+
+Built-in `target` commands:
+
+- `version` — Prints PHP Tools version and license info.
+- `env` — Prints CGI environment and compiled configuration (`ROOTDIR`, `LOGDIR`, `ACCDIR`, `NOACCESS`).
+- `<url>+<logpath>` — Logs an outbound redirect in `logs/<name>.log` / `<name>.cnt` and emits a `Location:` header.
+
+> **PHP 1.08 quirks:**
+> - Everything between `<!--` and `-->` is treated as a substitution tag, so regular HTML comments are stripped from the output.
+> - Shell command tags (`<!--!...-->`) are disabled because `phpl.wasm` is compiled with `-DNOSYSTEM`.
+> - A default footer (`Last access at ... Page was last updated on ...`) is appended to rendered pages unless suppressed by a `noinfo` directive in `logs/<name>.acc`.
+
+## Runtime API
+
+### `new PhpWasmRuntime(initialTemplates, options?)`
+
+`initialTemplates` maps template paths (e.g. `"index.html"`) to either a template string or `{ content, mtime? }`.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `counterStorage` | `CounterStorage` | `new MemoryCounterStorage()` | Backend used to persist `logs/<name>.cnt` counter files. |
+| `wasmUrl` | `string \| URL` | `new URL("./phpl.wasm", import.meta.url)` | URL to fetch `phpl.wasm` from. |
+| `wasmModule` | `WebAssembly.Module \| Promise<WebAssembly.Module>` | — | Pre-compiled WASM module (skips `fetch`). |
+
+### `runtime.render(options)`
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `target` | `string` | *(required)* | Template path or command passed as CGI arguments split on `+` (e.g. `"index.html"`, `"greet.html"`, `"version"`). |
+| `method` | `"GET" \| "POST"` | `"GET"` | Sets `REQUEST_METHOD` (and `CONTENT_TYPE`/`CONTENT_LENGTH` for `POST`). |
+| `postData` | `string` | `""` | URL-encoded `POST` body written to stdin. |
+| `userAgent` | `string` | `navigator.userAgent` or `"unknown"` | Sets `HTTP_USER_AGENT`. |
+| `remoteAddr` | `string` | `"127.0.0.1"` | Sets `REMOTE_ADDR`. |
+| `referer` | `string` | `"none"` | Sets `HTTP_REFERER`. |
+
+Returns `{ headers, html, rawOutput, stderr, exitCode }`.
+
 ## Access Counter Storage
 
 PHP 1.08 stores hit counters in `/public_html/logs/<name>.cnt`. `PhpWasmRuntime` syncs those `.cnt` files through a pluggable `CounterStorage` interface (supporting both sync and async `Promise` implementations):
