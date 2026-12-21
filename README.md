@@ -1,10 +1,17 @@
 # php1-wasm
 
+[![NPM Version](https://img.shields.io/npm/v/php1wasm)](https://www.npmjs.com/package/php1wasm)
+[![NPM Downloads](https://img.shields.io/npm/dm/php1wasm)](https://www.npmjs.com/package/php1wasm)
+[![NPM Unpacked Size](https://img.shields.io/npm/unpacked-size/php1wasm)](https://www.npmjs.com/package/php1wasm)
+[![TypeScript Types](https://img.shields.io/npm/types/php1wasm)](https://www.npmjs.com/package/php1wasm)
+[![License](https://img.shields.io/npm/l/php1wasm)](./LICENSE)
+[![Deploy to GitHub Pages](https://github.com/zonuexe/php1-wasm/actions/workflows/deploy.yml/badge.svg)](https://github.com/zonuexe/php1-wasm/actions/workflows/deploy.yml)
+
 **PHP Tools 1.08** (Personal Home Page Tools, 1995) compiled to WebAssembly (`wasm32-wasi`) and rendered in the browser.
 
 - **Live Demo:** https://zonuexe.github.io/php1-wasm/
 - **Standalone Home Page:** https://zonuexe.github.io/php1-wasm/homepage.html
-- **npm Package:** `php1wasm`
+- **npm Package:** [php1wasm](https://www.npmjs.com/package/php1wasm)
 
 ## Installation & Usage
 
