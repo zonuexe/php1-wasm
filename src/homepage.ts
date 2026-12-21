@@ -1,5 +1,5 @@
 import { LocalStorageCounterStorage } from "./counter-storage";
-import { PhpWasmRuntime } from "./php-runtime";
+import { PhpWasmRuntime, extractModifiedTime } from "./php-runtime";
 
 const templateEl = document.getElementById(
   "php-template"
@@ -8,7 +8,12 @@ const templateHtml = templateEl?.innerHTML ?? "";
 
 const runtime = new PhpWasmRuntime(
   {
-    "homepage.html": templateHtml,
+    "homepage.html": {
+      content: templateHtml,
+      mtime:
+        extractModifiedTime(document.head.innerHTML) ??
+        extractModifiedTime(templateHtml),
+    },
   },
   {
     counterStorage: new LocalStorageCounterStorage(),

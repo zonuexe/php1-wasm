@@ -5,6 +5,7 @@ import {
   OpenFile,
   PreopenDirectory,
   ConsoleStdout,
+  wasi,
   type Inode,
 } from "@bjorn3/browser_wasi_shim";
 import {
@@ -15,8 +16,102 @@ import {
   parseCntFile,
 } from "./counter-storage";
 
+export interface TemplateInput {
+  content: string;
+  mtime?: Date | number | string | null;
+}
+
 export interface PhpWasmRuntimeOptions {
   counterStorage?: CounterStorage;
+}
+
+const MODIFIED_TIME_META_KEYS = [
+  "article:modified_time",
+  "og:updated_time",
+  "last-modified",
+] as const;
+
+export function extractModifiedTime(html: string): number | null {
+  const withoutComments = html.replace(/<!--[\s\S]*?-->/g, "");
+  const found = new Map<string, number>();
+
+  for (const tagMatch of withoutComments.matchAll(/<meta\b[^>]*>/gi)) {
+    const attrs = new Map<string, string>();
+    for (const attrMatch of tagMatch[0].matchAll(
+      /([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g
+    )) {
+      const name = attrMatch[1].toLowerCase();
+      const value = (attrMatch[2] ?? attrMatch[3] ?? attrMatch[4] ?? "").trim();
+      attrs.set(name, value);
+    }
+
+    const key = (attrs.get("property") ?? attrs.get("name") ?? "").toLowerCase();
+    const content = attrs.get("content");
+    if (!key || !content || found.has(key)) continue;
+
+    const ms = Date.parse(content);
+    if (Number.isFinite(ms)) {
+      found.set(key, ms);
+    }
+  }
+
+  for (const key of MODIFIED_TIME_META_KEYS) {
+    const ms = found.get(key);
+    if (ms !== undefined) return ms;
+  }
+
+  return null;
+}
+
+function normalizeMtime(
+  mtime: Date | number | string | null | undefined
+): number | null {
+  if (mtime === null || mtime === undefined) return null;
+  if (mtime instanceof Date) {
+    const ms = mtime.getTime();
+    return Number.isFinite(ms) ? ms : null;
+  }
+  if (typeof mtime === "number") {
+    return Number.isFinite(mtime) ? mtime : null;
+  }
+  const ms = Date.parse(mtime);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+class AlignedFilestat extends wasi.Filestat {
+  override write_bytes(view: DataView, ptr: number): void {
+    // Work around @bjorn3/browser_wasi_shim 0.4.2 writing atim/mtim/ctim at
+    // offsets +38/+46/+52 instead of the WASI preview1 offsets +40/+48/+56.
+    view.setBigUint64(ptr, this.dev, true);
+    view.setBigUint64(ptr + 8, this.ino, true);
+    view.setUint8(ptr + 16, this.filetype);
+    view.setBigUint64(ptr + 24, this.nlink, true);
+    view.setBigUint64(ptr + 32, this.size, true);
+    view.setBigUint64(ptr + 40, this.atim, true);
+    view.setBigUint64(ptr + 48, this.mtim, true);
+    view.setBigUint64(ptr + 56, this.ctim, true);
+  }
+}
+
+class TimestampedFile extends File {
+  readonly mtimeNs: bigint;
+
+  constructor(data: Uint8Array, mtimeMs: number) {
+    super(data);
+    this.mtimeNs = mtimeMs >= 0 ? BigInt(Math.trunc(mtimeMs)) * 1_000_000n : 0n;
+  }
+
+  override stat(): wasi.Filestat {
+    const filestat = new AlignedFilestat(
+      this.ino,
+      wasi.FILETYPE_REGULAR_FILE,
+      this.size
+    );
+    filestat.atim = this.mtimeNs;
+    filestat.mtim = this.mtimeNs;
+    filestat.ctim = this.mtimeNs;
+    return filestat;
+  }
 }
 
 export interface PhpRequestOptions {
@@ -45,15 +140,19 @@ export class PhpWasmRuntime {
   private renderQueue: Promise<unknown> = Promise.resolve();
 
   constructor(
-    initialTemplates: Record<string, string>,
+    initialTemplates: Record<string, string | TemplateInput>,
     options: PhpWasmRuntimeOptions = {}
   ) {
     this.logsDir = new Directory(new Map());
     this.publicHtml = new Map<string, Inode>([["logs", this.logsDir]]);
     this.counterStorage = options.counterStorage ?? new MemoryCounterStorage();
 
-    for (const [name, content] of Object.entries(initialTemplates)) {
-      this.setTemplate(name, content);
+    for (const [name, template] of Object.entries(initialTemplates)) {
+      if (typeof template === "string") {
+        this.setTemplate(name, template);
+      } else {
+        this.setTemplate(name, template.content, { mtime: template.mtime });
+      }
     }
 
     this.preopen = new PreopenDirectory("/public_html", this.publicHtml);
@@ -74,10 +173,18 @@ export class PhpWasmRuntime {
     void this.getModule();
   }
 
-  setTemplate(name: string, content: string): void {
+  setTemplate(
+    name: string,
+    content: string,
+    options: { mtime?: Date | number | string | null } = {}
+  ): void {
     const cleanName = name.replace(/^\/+/, "");
     const bytes = new TextEncoder().encode(content);
-    this.publicHtml.set(cleanName, new File(bytes));
+    const mtimeMs =
+      normalizeMtime(options.mtime) ?? extractModifiedTime(content);
+    const file =
+      mtimeMs !== null ? new TimestampedFile(bytes, mtimeMs) : new File(bytes);
+    this.publicHtml.set(cleanName, file);
   }
 
   getTemplate(name: string): string | null {

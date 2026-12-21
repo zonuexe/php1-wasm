@@ -1,5 +1,6 @@
 import { LocalStorageCounterStorage } from "./counter-storage";
-import { PhpWasmRuntime } from "./php-runtime";
+import { PhpWasmRuntime, extractModifiedTime } from "./php-runtime";
+import templateMtimes from "virtual:template-mtimes";
 import indexTemplate from "./templates/index.html?raw";
 import homepageRaw from "../homepage.html?raw";
 import aboutTemplate from "./templates/about.html?raw";
@@ -12,12 +13,23 @@ function extractPhpTemplate(html: string): string {
   return match ? match[1].trim() : html;
 }
 
+function templateInput(name: string, content: string, metaSource = content) {
+  return {
+    content,
+    mtime: extractModifiedTime(metaSource) ?? templateMtimes[name] ?? null,
+  };
+}
+
 const runtime = new PhpWasmRuntime(
   {
-    "index.html": indexTemplate,
-    "homepage.html": extractPhpTemplate(homepageRaw),
-    "about.html": aboutTemplate,
-    "greet.html": greetTemplate,
+    "index.html": templateInput("index.html", indexTemplate),
+    "homepage.html": templateInput(
+      "homepage.html",
+      extractPhpTemplate(homepageRaw),
+      homepageRaw
+    ),
+    "about.html": templateInput("about.html", aboutTemplate),
+    "greet.html": templateInput("greet.html", greetTemplate),
   },
   {
     counterStorage: new LocalStorageCounterStorage(),
